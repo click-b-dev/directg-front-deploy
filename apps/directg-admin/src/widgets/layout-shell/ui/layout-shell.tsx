@@ -4,7 +4,7 @@ import { Sidebar } from "@widgets/sidebar";
 import { Topbar } from "@widgets/topbar";
 import { Footer } from "@widgets/footer";
 import { isPublicPath } from "@shared/lib/route-guard";
-import { isTopnavPath } from "@shared/lib/layout";
+import { isStandalonePath, isTopnavPath } from "@shared/lib/layout";
 
 type LayoutShellProps = PropsWithChildren;
 
@@ -12,7 +12,7 @@ export const LayoutShell = ({ children }: LayoutShellProps) => {
   const { pathname } = useLocation();
 
   // legacy: 로그인 등 인증 화면(authentication-bg)은 사이드바/topbar 없는 독립 레이아웃.
-  if (isPublicPath(pathname)) {
+  if (isPublicPath(pathname) || isStandalonePath(pathname)) {
     return <>{children}</>;
   }
 

@@ -5,7 +5,7 @@ import {
   useUploadOptionImage,
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionImageScreenProps = { productCode: string };
 
@@ -14,7 +14,7 @@ export const GoodsOptionImageScreen = ({ productCode }: GoodsOptionImageScreenPr
   const { data } = useOptionImages(productCode);
   const download = useDownloadOptionImage(productCode);
   const upload = useUploadOptionImage(productCode);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {

@@ -7,6 +7,7 @@ import {
   SNS_TYPE_BADGE,
   QNA_GUBUN_LABEL,
 } from "@entities/member";
+import { useMenuAuth } from "@entities/admin-me";
 
 type MemberViewSearch = { m_no: string };
 
@@ -16,6 +17,10 @@ const nf = (n: number) => n.toLocaleString("en-US");
 export const MemberViewScreen = ({ m_no }: MemberViewSearch) => {
   const { data } = useMemberView(m_no);
   const resetMutation = useResetMemberAuth();
+
+  // legacy: is_auth=="Y" && !$menu_readonly && (99 || !isset($menu_auth['member_cert_reset']) || =="W")
+  const menuAuth = useMenuAuth();
+  const canResetAuth = !menuAuth.readonly && menuAuth.canUse("member_cert_reset");
 
   const handleAuthReset = (targetNo: number) => {
     if (window.confirm("인증 초기화시 이름, 휴대폰, 생년월일 정보가 삭제됩니다.")) {
@@ -185,7 +190,7 @@ export const MemberViewScreen = ({ m_no }: MemberViewSearch) => {
                       <th className="text-center">본인인증</th>
                       <td>
                         <span className="me-2">{member.is_auth === "Y" ? "인증" : "미인증"}</span>
-                        {member.is_auth === "Y" && (
+                        {member.is_auth === "Y" && canResetAuth && (
                           <button
                             type="button"
                             className="btn btn-sm btn-outline-danger"

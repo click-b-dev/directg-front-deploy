@@ -44,6 +44,7 @@ export const LoginScreen = () => {
     }
 
     const sessionRole = toSessionRole(result.content.role);
+    const passwordChangeRequired = Boolean(result.content.passwordChangeRequired);
     setSession({
       accessToken: result.content.accessToken,
       user: {
@@ -51,7 +52,14 @@ export const LoginScreen = () => {
         name: result.content.name,
         role: sessionRole,
       },
+      passwordChangeRequired,
     });
+
+    // 연동 요청서 3-1 / legacy lib.php: 비밀번호 변경이 필요하면 변경 화면으로.
+    if (passwordChangeRequired) {
+      navigate({ to: "/admin_pwd_change" });
+      return;
+    }
 
     // legacy login_ps.php:27 — admin_level=="1"(상품뷰어)은 상품 목록, 그 외 대시보드
     if (sessionRole === "1") {

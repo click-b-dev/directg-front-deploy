@@ -8,7 +8,7 @@ import {
   type GoodsOption,
   type SaveGoodsOptionRequest,
 } from "@entities/goods-option";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionRegisterScreenProps = { productCode: string };
 
@@ -104,7 +104,7 @@ const OptionForm = ({ mode, initial }: { mode: "register" | "modify"; initial: G
   const navigate = useNavigate();
   const createOption = useCreateOption();
   const updateOption = useUpdateOption();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

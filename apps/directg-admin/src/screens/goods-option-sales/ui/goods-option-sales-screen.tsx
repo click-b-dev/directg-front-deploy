@@ -14,7 +14,7 @@ import { OptionSubNav } from "@widgets/option-sub-nav";
 import { DeliverySearchPanel } from "@features/option-delivery-search";
 import { OptionTimedeal } from "@features/option-timedeal";
 import { applyMask } from "@shared/lib/input-mask";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionSalesScreenProps = { productCode: string };
 
@@ -75,7 +75,7 @@ const YN: RadioOption[] = [
 ];
 
 const SalesForms = ({ productCode, data }: { productCode: string; data: OptionSalesData }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const [sales, setSales] = useState<OptionSalesSettings>(data.sales);
   const [price, setPrice] = useState<OptionPriceSettings>(data.price);
   const [supplier, setSupplier] = useState<OptionSupplierSettings>(data.supplier);

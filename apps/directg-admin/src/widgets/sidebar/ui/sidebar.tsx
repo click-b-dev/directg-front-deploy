@@ -8,7 +8,16 @@ import {
   useState,
 } from "react";
 import { useLocation } from "@tanstack/react-router";
-import { resolveSideNav } from "../model/nav";
+import { useMenuAuth } from "@entities/admin-me";
+import { useSuperAdmin } from "@shared/lib/use-super-admin";
+import { useAdminOrAbove } from "@shared/lib/use-admin-or-above";
+import { OUT_OF_SCOPE_HIDDEN } from "@shared/config/integration-scope";
+import {
+  filterSideNavForAdmin,
+  filterSideNavForScope,
+  filterSideNavForSuperAdmin,
+  resolveSideNav,
+} from "../model/nav";
 import "./sidebar.css";
 
 // legacy: pc/_Admin_/inc/sidebar_*.php (docs/migration/admin/layout/sidebar.md)
@@ -117,7 +126,22 @@ const SidebarCollapse = ({ id, open, children }: SidebarCollapseProps) => {
 
 export const Sidebar = () => {
   const { pathname } = useLocation();
-  const { entries, expandAll } = resolveSideNav(pathname);
+  const superAdmin = useSuperAdmin();
+  const adminOrAbove = useAdminOrAbove();
+  const menuAuth = useMenuAuth();
+  const {
+    entries: areaEntries,
+    expandAll,
+    logoHref = "/main",
+  } = resolveSideNav(pathname, menuAuth.ready ? menuAuth.isMenuShown("goods_api") : null);
+  const entries = useMemo(
+    () =>
+      filterSideNavForScope(
+        filterSideNavForAdmin(filterSideNavForSuperAdmin(areaEntries, superAdmin), adminOrAbove),
+        OUT_OF_SCOPE_HIDDEN,
+      ),
+    [areaEntries, superAdmin, adminOrAbove],
+  );
   const isMatch = (match: string) => pathname === match || pathname.startsWith(`${match}/`);
   const isLeafActive = (href: string) => href !== "#" && isMatch(href);
 
@@ -146,7 +170,7 @@ export const Sidebar = () => {
   return (
     <div className="leftside-menu">
       {/* LOGO */}
-      <a href="/main" className="logo text-center logo-light">
+      <a href={logoHref} className="logo text-center logo-light">
         <span className="logo-lg">
           <img src="/assets/images/H2_DG_BI_nm_160x37.png" alt="로고" />
         </span>

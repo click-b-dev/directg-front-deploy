@@ -1,8 +1,10 @@
 import { apiClient } from "@shared/api/client";
+import { unwrapEnvelope, type AppResponse } from "@shared/api/envelope";
 import type {
   AdminLoginRequest,
   AdminLoginResponse,
-  AdminLogoutResponse,
+  AdminPasswordChangeRequest,
+  AdminPasswordStatus,
   AdminRole,
 } from "../model/types";
 
@@ -26,5 +28,12 @@ export const adminLogin = async (payload: AdminLoginRequest): Promise<AdminLogin
 // TODO(백엔드 확인): legacy "1"(상품뷰어)에 대응하는 role 미확정 → 매핑 없음.
 export const toSessionRole = (role: AdminRole): string => (role === "SUPER_ADMIN" ? "99" : role);
 
-// legacy logout.php: session_destroy 등가. 응답과 무관하게 호출측에서 로컬 세션을 파기한다.
-export const adminLogout = () => apiClient.post<AdminLogoutResponse>("/admin/auth/logout");
+// 연동 요청서 2절: 로그아웃 API는 없다 — 호출측이 토큰(로컬 세션)만 삭제한다.
+
+// legacy admin_pwd_change.php의 $need_change(AdminMember::needPasswordChange) 등가.
+export const fetchPasswordStatus = () =>
+  unwrapEnvelope(apiClient.get<AppResponse<AdminPasswordStatus>>("/admin/me/password-status"));
+
+// legacy admin_pwd_change_ps.php — 변경 후에도 기존 토큰 그대로 사용.
+export const changeAdminPassword = (payload: AdminPasswordChangeRequest) =>
+  unwrapEnvelope(apiClient.put<AppResponse<null>>("/admin/me/password", payload));

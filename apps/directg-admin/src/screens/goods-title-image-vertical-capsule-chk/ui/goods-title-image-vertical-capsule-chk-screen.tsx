@@ -5,7 +5,7 @@ import {
   type TitleImageChkListItem,
 } from "@entities/goods-title";
 import { ServerPagination } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 const BASE_URL = "/goods/title_image_vertical_capsule_chk";
 
@@ -48,7 +48,7 @@ const SALES_STATUS_LABEL: Record<string, string> = {
 // legacy title_image_vertical_capsule_chk.php — Vertical capsule(hero) 이미지 확인 + 완료 체크.
 export const GoodsTitleImageVerticalCapsuleChkScreen = (search: TitleImageVerticalChkSearch) => {
   const { data } = useTitleImageVerticalChkList(search);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   if (!data) {
     return null;
   }

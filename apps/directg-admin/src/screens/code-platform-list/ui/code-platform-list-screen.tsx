@@ -52,11 +52,11 @@ export const CodePlatformListScreen = () => {
                   </tr>
                 </thead>
                 <tbody className="font-13">
-                  {data.items.map((item) => (
-                    <tr key={item.idx}>
-                      <td className="text-center">{item.idx}</td>
-                      <td>{item.platform}</td>
-                      <td className="text-center">{item.flag}</td>
+                  {data.map((item) => (
+                    <tr key={item.platformCode}>
+                      <td className="text-center">{item.platformCode}</td>
+                      <td>{item.platformName}</td>
+                      <td className="text-center">{item.viewYn}</td>
                     </tr>
                   ))}
                 </tbody>

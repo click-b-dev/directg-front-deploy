@@ -42,3 +42,9 @@
 - [ ] 필드 일치 (idx/platform/flag)
 - [ ] 분기/플로우 일치 (필터·페이지네이션 없음)
 - [ ] 엣지케이스 일치 (빈 목록)
+
+## 실서버 연동 (#274, 2026-12-16 연동 요청서 화면 7)
+
+- `GET /api/admin/platforms` → `content: [{ platformCode, platformName, viewYn? }]` (페이징 없음, flag 내림차순·NULL 뒤, idx 오름차순, viewYn = flag 원문)
+- 기존 계약 `GET /admin/code/platforms`(`{items:[{idx,platform,flag}]}`)와 mock은 폐기. 열 매핑: 플랫폼코드=platformCode, 플랫폼명=platformName, 사용여부=viewYn.
+- 2026-12-16 실서버 데이터는 이관 전이라 빈 목록.

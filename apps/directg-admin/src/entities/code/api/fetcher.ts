@@ -1,34 +1,33 @@
 import { apiClient } from "@shared/api/client";
+import { unwrapEnvelope, type AppResponse } from "@shared/api/envelope";
 import type {
-  PlatformListResponse,
+  PlatformCodeItem,
   PublisherSearch,
-  PublisherListResponse,
+  PublisherPage,
   RegisterPublisherRequest,
   RegisterPublisherResponse,
-  DeliveryMethodListResponse,
+  DeliveryMethodItem,
 } from "../model/types";
 
 // legacy code/platform_list.php — 플랫폼 목록.
-export const fetchPlatformList = () => apiClient.get<PlatformListResponse>("/admin/code/platforms");
+export const fetchPlatformList = () =>
+  unwrapEnvelope(apiClient.get<AppResponse<PlatformCodeItem[]>>("/admin/platforms"));
 
-// legacy code/publisher_list.php — 공급처 목록.
+// legacy code/publisher_list.php — 공급처 목록. search_value → keyword(공급처명 부분일치), 30건은 서버 기본값.
 export const fetchPublisherList = (query: PublisherSearch) => {
-  const searchParams: Record<string, string> = {};
-  const set = (key: keyof PublisherSearch, value: string | number | undefined) => {
-    if (value !== undefined && value !== "") {
-      searchParams[key] = String(value);
-    }
-  };
-  set("page", query.page);
-  set("search_type", query.search_type);
-  set("search_value", query.search_value);
-  return apiClient.get<PublisherListResponse>("/admin/code/publishers", { searchParams });
+  const searchParams: Record<string, string> = { page: String(query.page) };
+  if (query.search_value !== "") searchParams.keyword = query.search_value;
+  return unwrapEnvelope(
+    apiClient.get<AppResponse<PublisherPage>>("/admin/publishers", { searchParams }),
+  );
 };
 
-// legacy publisher_ps.php mode=register — 공급처 등록(admin_level==99).
+// legacy publisher_ps.php mode=register — 공급처 등록(최고관리자).
 export const registerPublisher = (payload: RegisterPublisherRequest) =>
-  apiClient.post<RegisterPublisherResponse>("/admin/code/publishers", payload);
+  unwrapEnvelope(
+    apiClient.post<AppResponse<RegisterPublisherResponse>>("/admin/publishers", payload),
+  );
 
 // legacy code/delivery_method.php — 배송방법 목록.
 export const fetchDeliveryMethodList = () =>
-  apiClient.get<DeliveryMethodListResponse>("/admin/code/delivery-methods");
+  unwrapEnvelope(apiClient.get<AppResponse<DeliveryMethodItem[]>>("/admin/delivery-methods"));

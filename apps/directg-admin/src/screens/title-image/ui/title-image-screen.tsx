@@ -8,7 +8,7 @@ import {
   type TitleImages,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleImageScreenProps = { titleId: number };
 
@@ -96,7 +96,7 @@ const SLOTS: SlotConfig[] = [
 const ImageSettings = ({ data }: { data: TitleImages }) => {
   const downloadImage = useDownloadImage();
   const uploadImage = useUploadImage();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const fileRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const onDownload = (key: ImageSlotKey) => {

@@ -6,6 +6,7 @@ import {
   type PublisherSearch,
   type PublisherItem,
 } from "@entities/code";
+import { EnvelopeError } from "@shared/api/envelope";
 import { ServerPagination } from "@shared/ui";
 import { useSuperAdmin } from "@shared/lib/use-super-admin";
 
@@ -37,8 +38,8 @@ export const CodePublisherListScreen = (search: PublisherSearch) => {
     return null;
   }
 
-  const total = data.pagination.total_results;
-  const page = data.pagination.current_page;
+  const total = data.totalCount;
+  const page = data.currentPage;
 
   const closeModal = () => {
     setModalShown(false);
@@ -51,17 +52,22 @@ export const CodePublisherListScreen = (search: PublisherSearch) => {
       return;
     }
     register.mutate(
-      { publisher_name: name, publisher_link: link, publisher_logo: logo },
+      { publisherName: name, siteUrl: link, logoUrl: logo },
       {
-        onSuccess: (res) => {
-          window.alert(res.message);
-          if (res.success) {
-            closeModal();
-            setName("");
-            setLink("");
-            setLogo("");
-          }
+        // legacy: success면 alert(data.message="등록 성공") 후 location.reload.
+        onSuccess: () => {
+          window.alert("등록 성공");
+          closeModal();
+          setName("");
+          setLink("");
+          setLogo("");
         },
+        // 연동 요청서 2절: 서버 message를 그대로 보여준다(legacy도 응답 message를 alert).
+        onError: (error) =>
+          window.alert(
+            (error instanceof EnvelopeError && error.serverMessage) ||
+              "처리 중 오류가 발생했습니다.",
+          ),
       },
     );
   };
@@ -186,9 +192,9 @@ export const CodePublisherListScreen = (search: PublisherSearch) => {
               </tr>
             </thead>
             <tbody className="font-12 bg-white">
-              {data.items.map((item, i) => (
+              {data.content.map((item, i) => (
                 <PublisherRow
-                  key={item.publisher_code}
+                  key={item.publisherCode}
                   item={item}
                   rowNo={total - (page - 1) * PER_PAGE - i}
                 />
@@ -198,7 +204,7 @@ export const CodePublisherListScreen = (search: PublisherSearch) => {
           <div className="text-center mt-3">
             <ServerPagination
               page={page}
-              totalPages={data.pagination.total_pages}
+              totalPages={data.totalPage}
               baseUrl={BASE_URL}
               params={{ search_type: search.search_type, search_value: search.search_value }}
             />
@@ -299,17 +305,17 @@ export const CodePublisherListScreen = (search: PublisherSearch) => {
 const PublisherRow = ({ item, rowNo }: { item: PublisherItem; rowNo: number }) => (
   <tr>
     <td className="text-center">{rowNo}</td>
-    <td className="text-center">{item.publisher_code}</td>
-    <td>{item.publisher_name}</td>
-    <td className="text-center">{item.is_view}</td>
+    <td className="text-center">{item.publisherCode}</td>
+    <td>{item.publisherName}</td>
+    <td className="text-center">{item.viewYn}</td>
     <td className="text-start">
-      <a href={item.publisher_site} target="_blank" rel="noreferrer">
-        {item.publisher_site}
+      <a href={item.siteUrl} target="_blank" rel="noreferrer">
+        {item.siteUrl}
       </a>
     </td>
     <td className="text-center">
-      {item.publisher_image && <img src={item.publisher_image} className="w-100" alt="" />}
+      {item.logoUrl && <img src={item.logoUrl} className="w-100" alt="" />}
     </td>
-    <td className="text-end">{item.goods_count}</td>
+    <td className="text-end">{item.goodsItemCount}</td>
   </tr>
 );

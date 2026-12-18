@@ -6,7 +6,7 @@ import {
   type TitleMediaSettings,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleMediaScreenProps = { titleId: number };
 
@@ -34,7 +34,7 @@ const formatDateTime = (unixSeconds: number) => {
 const MediaSettings = ({ data }: { data: TitleMediaSettings }) => {
   const addMedia = useAddTitleMedia();
   const deleteMedia = useDeleteTitleMedia();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const [playerUrl, setPlayerUrl] = useState(data.media[0]?.media_url ?? "");
   const [mediaInput, setMediaInput] = useState("");
 

@@ -7,7 +7,7 @@ import {
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
 import { BootstrapDatepicker } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleModifyScreenProps = { titleId: number };
 
@@ -27,7 +27,7 @@ export const TitleModifyScreen = ({ titleId }: TitleModifyScreenProps) => {
 
 const TitleModifyForm = ({ data }: { data: GoodsTitleDetail }) => {
   const updateMutation = useUpdateTitle();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   // legacy: title_code==33 조건부 블록은 로드 시점 값 기준(라디오 실시간 반영 아님).
   const isDigital = data.title_code === "33";
 

@@ -11,15 +11,22 @@ export type AdminLoginContent = {
   loginId: string;
   name: string;
   role: AdminRole;
+  /** 옛 해시 계정이면 true — 비밀번호 변경 전에는 다른 API가 403 PASSWORD_CHANGE_REQUIRED. */
+  passwordChangeRequired?: boolean;
 };
 
 import type { AppResponse } from "@shared/api/envelope";
 
 export type AdminLoginResponse = AppResponse<AdminLoginContent>;
 
-// legacy logout.php(session_destroy) 등가. 항상 성공(멱등) — docs/migration/admin/auth/session-guard-logout.md
-// ⚠️ swagger에 로그아웃 엔드포인트 미등록 — 기존 mock 계약 유지.
-export type AdminLogoutResponse = {
-  error_code: "OK";
-  error_msg: string;
+// PUT /api/admin/me/password — 연동 요청서: 현재 비밀번호는 기존 화면에 없던 항목.
+export type AdminPasswordChangeRequest = {
+  currentPassword: string;
+  newPassword: string;
+  newPasswordConfirm: string;
+};
+
+// GET /api/admin/me/password-status
+export type AdminPasswordStatus = {
+  passwordChangeRequired: boolean;
 };

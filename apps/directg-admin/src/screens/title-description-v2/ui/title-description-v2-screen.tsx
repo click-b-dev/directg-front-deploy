@@ -9,7 +9,7 @@ import {
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
 import { MarkdownEditor, SmartEditor, type SmartEditorHandle } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleDescriptionV2ScreenProps = { titleId: number };
 
@@ -50,7 +50,7 @@ const DescriptionForm = ({ data }: { data: TitleDescriptionV2 }) => {
   const saveV2 = useSaveDescriptionV2();
   const syncMd = useSyncDescription();
   const syncV2 = useSyncDescriptionV2();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const setField = (key: PlainFieldKey, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));

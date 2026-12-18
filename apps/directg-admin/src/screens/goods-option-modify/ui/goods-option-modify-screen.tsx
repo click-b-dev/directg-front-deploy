@@ -7,7 +7,7 @@ import {
   type SaveGoodsOptionRequest,
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionModifyScreenProps = { productCode: string };
 
@@ -67,7 +67,7 @@ const DISPLAY_TYPES = [
 const OptionModifyForm = ({ data }: { data: GoodsOption }) => {
   const navigate = useNavigate();
   const updateOption = useUpdateOption();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   // legacy: model_code/model_name 필드는 로드 시점 option_type=='retail'에서만 렌더(라이브 반영 아님).
   const isRetail = data.option_type === "retail";
 

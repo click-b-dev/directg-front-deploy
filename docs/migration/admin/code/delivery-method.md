@@ -35,13 +35,24 @@
 - 파라미터 없음.
 
 응답 `200`:
+
 ```jsonc
 {
-  "items": [{
-    "DELIVERY_METHOD_ID": "STD", "METHOD_NAME": "일반택배", "DELIVERY_TYPE": "택배",
-    "BASE_FEE": 3000, "FREE_THRESHOLD": 50000, "IS_TRACKABLE": "Y", "EXPECTED_DAYS": 2,
-    "CUT_OFF_TIME": "14:00", "AREA_SURCHARGE_YN": "Y", "RETURN_FEE": 3000, "USE_YN": "Y"
-  }]
+  "items": [
+    {
+      "DELIVERY_METHOD_ID": "STD",
+      "METHOD_NAME": "일반택배",
+      "DELIVERY_TYPE": "택배",
+      "BASE_FEE": 3000,
+      "FREE_THRESHOLD": 50000,
+      "IS_TRACKABLE": "Y",
+      "EXPECTED_DAYS": 2,
+      "CUT_OFF_TIME": "14:00",
+      "AREA_SURCHARGE_YN": "Y",
+      "RETURN_FEE": 3000,
+      "USE_YN": "Y",
+    },
+  ],
 }
 ```
 
@@ -58,3 +69,9 @@
 - [ ] 필드 일치 (11필드, 금액 포맷 붙임/띄어쓰기)
 - [ ] 분기/플로우 일치 (필터·페이지네이션 없음)
 - [ ] 엣지케이스 일치 (빈 목록)
+
+## 실서버 연동 (#274, 2026-12-16 연동 요청서 화면 9)
+
+- `GET /api/admin/delivery-methods` → `content: [{ deliveryMethodId, methodName, deliveryType, baseFee, freeThreshold, trackableYn, expectedDays, cutOffTime(HH:mm:ss), areaSurchargeYn, returnFee, useYn }]` (페이징 없음, useYn 무관, 코드 오름차순, 금액 정수)
+- 기존 계약 `GET /admin/code/delivery-methods`(대문자 컬럼)와 mock은 폐기. 열 순서·금액 포맷(붙임/띄어쓰기)은 그대로.
+- 2026-12-16 실서버 데이터는 이관 전이라 빈 목록.

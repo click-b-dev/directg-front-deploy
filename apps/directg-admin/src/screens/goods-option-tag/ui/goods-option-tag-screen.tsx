@@ -7,7 +7,7 @@ import {
   type OptionTagSettingData,
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionTagScreenProps = { productCode: string };
 
@@ -32,7 +32,7 @@ const isT = (g: OptionTagGroup) => g.group_code.startsWith("T");
 const TagForm = ({ productCode, data }: { productCode: string; data: OptionTagSettingData }) => {
   const navigate = useNavigate();
   const updateTag = useUpdateOptionTag(productCode);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const selected = new Set(data.selected);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

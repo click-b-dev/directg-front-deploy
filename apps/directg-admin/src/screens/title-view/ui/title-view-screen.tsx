@@ -6,7 +6,7 @@ import {
   type GoodsTitleView,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleViewScreenProps = { titleId: number };
 
@@ -46,7 +46,7 @@ const tagStyle = (code: string): string => {
 
 const TitleViewBody = ({ data }: { data: GoodsTitleView }) => {
   const deleteMedia = useDeleteTitleMedia();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const [playerUrl, setPlayerUrl] = useState(data.media[0]?.media_url ?? "");
   const isDigital = data.title_code === "33";
   // ⚠️ legacy 버그: 심의정보 카드는 title_code가 아닌 title_id를 "33"과 비교 → 사실상 항상 숨김. 그대로 재현.

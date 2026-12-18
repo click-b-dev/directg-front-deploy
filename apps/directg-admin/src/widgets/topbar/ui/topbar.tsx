@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { adminLogout } from "@entities/admin-auth";
+import { useMenuAuth, type TopMenuCode } from "@entities/admin-me";
 import { useAuthSession } from "@shared/lib/auth/provider";
-import { PRODUCT_VIEWER_MENU, TOP_MENU_ITEMS, resolveActiveKey } from "../model/menu";
+import { GOODS_ONLY_MENU, TOP_MENU_ITEMS, resolveActiveKey } from "../model/menu";
 import "./topbar.css";
 
 // legacy: pc/_Admin_/inc/topbar.php (사이드바 레이아웃) + pc/_Admin_/main.php 인라인 topbar(topnav)
@@ -16,20 +16,21 @@ export const Topbar = ({ variant = "sidebar" }: { variant?: TopbarVariant }) => 
   const [menuOpen, setMenuOpen] = useState(false);
   const isTopnav = variant === "topnav";
 
-  // legacy: admin_level=="1" → product_viewer(상품 1개), 그 외 12개 메뉴
-  const isProductViewer = session?.user?.role === "1";
-  const items = isProductViewer ? PRODUCT_VIEWER_MENU : TOP_MENU_ITEMS;
+  // legacy inc/menu_auth.php $menu_show — 대시보드 외 메뉴는 숨김(N)이 아니면 노출.
+  // inc/topbar.php: goods_api가 숨김이면 상품 1개만. main.php(topnav)에는 이 분기가 없다.
+  const menuAuth = useMenuAuth();
+  const shownItems = TOP_MENU_ITEMS.filter(
+    (item) => item.key === "dashboard" || menuAuth.isMenuShown(item.key as TopMenuCode),
+  );
+  const fullItems = !isTopnav && !menuAuth.isMenuShown("goods_api") ? GOODS_ONLY_MENU : shownItems;
+  // 판정 전에는 메뉴를 그리지 않는다(숨김 메뉴가 잠깐 보이지 않게).
+  const items = menuAuth.ready ? fullItems : [];
   const activeKey = resolveActiveKey(pathname, items);
   const adminName = session?.user?.name ?? "";
   const adminLevel = session?.user?.role ?? "";
 
-  const handleLogout = async () => {
-    // legacy logout.php: session_destroy 후 로그인으로. 엔드포인트 실패해도 세션은 파기.
-    try {
-      await adminLogout();
-    } catch {
-      // 로컬 세션은 항상 파기
-    }
+  // legacy logout.php: session_destroy 후 로그인으로. 로그아웃 API는 없다(연동 요청서) — 토큰만 삭제.
+  const handleLogout = () => {
     setSession(null);
     void navigate({ to: "/login" });
   };
@@ -69,31 +70,12 @@ export const Topbar = ({ variant = "sidebar" }: { variant?: TopbarVariant }) => 
         menuOpen ? " show" : ""
       }`}
     >
-      {/* legacy: 상단 항목은 javascript:void(0) no-op */}
-      <a href="#" className="dropdown-item notify-item" onClick={(event) => event.preventDefault()}>
-        <i className="mdi mdi-account-circle me-1" />
-        <span>프로필 관리</span>
-      </a>
-      <a href="#" className="dropdown-item notify-item" onClick={(event) => event.preventDefault()}>
+      {/* legacy inc/topbar.php·main.php(현행): 비밀번호 변경 + 로그아웃 */}
+      <a href="/admin_pwd_change" className="dropdown-item notify-item">
         <i className="mdi mdi-account-edit me-1" />
-        <span>설정</span>
+        <span>비밀번호 변경</span>
       </a>
-      <a href="#" className="dropdown-item notify-item" onClick={(event) => event.preventDefault()}>
-        <i className="mdi mdi-lifebuoy me-1" />
-        <span>활동이력</span>
-      </a>
-      {/* legacy main.php 전용: 화면잠금(no-op) */}
-      {isTopnav ? (
-        <a
-          href="#"
-          className="dropdown-item notify-item"
-          onClick={(event) => event.preventDefault()}
-        >
-          <i className="mdi mdi-lock-outline me-1" />
-          <span>화면잠금</span>
-        </a>
-      ) : null}
-      {/* legacy: 로그아웃 → logout.php. SPA는 adminLogout + 세션 파기 후 /login */}
+      {/* legacy: 로그아웃 → logout.php. SPA는 세션(토큰) 파기 후 /login */}
       <button type="button" className="dropdown-item notify-item" onClick={handleLogout}>
         <i className="mdi mdi-logout me-1" />
         <span>로그아웃</span>

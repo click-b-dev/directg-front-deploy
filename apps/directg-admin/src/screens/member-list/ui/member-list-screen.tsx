@@ -8,6 +8,7 @@ import {
   type MemberListSearch,
   type MemberListItem,
 } from "@entities/member";
+import { useMenuAuth } from "@entities/admin-me";
 import { ServerPagination } from "@shared/ui";
 
 const BASE_URL = "/member/member_list";
@@ -60,6 +61,10 @@ export const MemberListScreen = (search: MemberListSearch) => {
   };
   const sortArrow = (col: "reg_date" | "log_date") =>
     effSort === col ? (effDir === "DESC" ? " ▼" : " ▲") : "";
+
+  // legacy: !$menu_readonly && (99 || !isset($menu_auth['member_withdraw']) || =="W")
+  const menuAuth = useMenuAuth();
+  const canLeave = !menuAuth.readonly && menuAuth.canUse("member_withdraw");
 
   const handleLeave = (m_id: string, m_no: number) => {
     if (window.confirm(`${m_id} 회원을 탈퇴처리 하시겠습니까?`)) {
@@ -495,6 +500,7 @@ export const MemberListScreen = (search: MemberListSearch) => {
                   rowNo={
                     pagination.total_results - (num + (pagination.current_page - 1) * PER_PAGE)
                   }
+                  canLeave={canLeave}
                   onLeave={handleLeave}
                 />
               ))}
@@ -517,10 +523,12 @@ export const MemberListScreen = (search: MemberListSearch) => {
 const MemberRow = ({
   item,
   rowNo,
+  canLeave,
   onLeave,
 }: {
   item: MemberListItem;
   rowNo: number;
+  canLeave: boolean;
   onLeave: (m_id: string, m_no: number) => void;
 }) => (
   <tr>
@@ -558,14 +566,16 @@ const MemberRow = ({
     <td className="text-center">{item.sns_type.toUpperCase()}</td>
     <td className="text-center">{MEMBER_TYPE_LABEL[item.mem_type] ?? ""}</td>
     <td className="text-center">
-      <button
-        className="btn btn-danger shadow-none"
-        type="button"
-        style={{ fontSize: "12px" }}
-        onClick={() => onLeave(item.m_id, item.m_no)}
-      >
-        탈퇴
-      </button>
+      {canLeave && (
+        <button
+          className="btn btn-danger shadow-none"
+          type="button"
+          style={{ fontSize: "12px" }}
+          onClick={() => onLeave(item.m_id, item.m_no)}
+        >
+          탈퇴
+        </button>
+      )}
     </td>
   </tr>
 );

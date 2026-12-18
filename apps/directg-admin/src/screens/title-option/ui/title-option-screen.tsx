@@ -11,7 +11,7 @@ import {
   type TitleOptions,
 } from "@entities/title-option";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleOptionScreenProps = { titleId: number };
 
@@ -50,7 +50,7 @@ const STATUS_LABEL: Record<OptionStatus, string> = {
 type ModalState = { open: boolean; category: OptionCategory; candidates: OptionCandidate[] };
 
 const OptionSettings = ({ data }: { data: TitleOptions }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   // legacy: 각 섹션 검색 input 기본값 = title_name.
   const [searchValues, setSearchValues] = useState<Record<OptionCategory, string>>(
     () =>

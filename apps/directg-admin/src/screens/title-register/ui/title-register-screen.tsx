@@ -7,7 +7,7 @@ import {
   type NewTitleResponse,
 } from "@entities/goods-title";
 import { BootstrapDatepicker } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleRegisterScreenProps = { productCode: string };
 
@@ -28,7 +28,7 @@ export const TitleRegisterScreen = ({ productCode }: TitleRegisterScreenProps) =
 const TitleRegisterForm = ({ data }: { data: NewTitleResponse }) => {
   const navigate = useNavigate();
   const createMutation = useCreateTitle();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const prefill = data.prefill;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

@@ -15,6 +15,8 @@ export class EnvelopeError extends Error {
     public readonly code: string,
     /** API별로 지정한 사용자 노출 문구. 없으면 공통 문구(code 기준)를 쓴다. */
     public readonly userMessage?: string,
+    /** 서버 응답 message 원문(연동 요청서: 기본은 message를 그대로 보여준다). */
+    public readonly serverMessage?: string,
   ) {
     super(`[${status}] ${code}`);
   }
@@ -54,12 +56,13 @@ export const unwrapEnvelope = async <T>(
     if (httpError?.response) {
       const body = httpError.data as Partial<AppResponse<T>> | null | undefined;
       const code = typeof body?.code === "string" ? body.code : "UNKNOWN";
-      throw new EnvelopeError(httpError.response.status, code, errorMessages?.[code]);
+      const message = typeof body?.message === "string" ? body.message : undefined;
+      throw new EnvelopeError(httpError.response.status, code, errorMessages?.[code], message);
     }
     throw error;
   }
   if (!result.success) {
-    throw new EnvelopeError(200, result.code, errorMessages?.[result.code]);
+    throw new EnvelopeError(200, result.code, errorMessages?.[result.code], result.message);
   }
   return result.content as T;
 };

@@ -1,7 +1,7 @@
 import { useEffect, type FormEvent } from "react";
 import { useGrac, useUpdateGrac, type GracRequest, type TitleGrac } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleGracScreenProps = { titleId: number };
 
@@ -39,7 +39,7 @@ const AGE_LIMITS = [
 
 const GracForm = ({ data }: { data: TitleGrac }) => {
   const updateGrac = useUpdateGrac();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -5,12 +5,13 @@ import { canAccessRoute } from "@shared/lib/route-guard";
 type RouteGuardProps = PropsWithChildren;
 
 export const RouteGuard = ({ children }: RouteGuardProps) => {
-  const { isAuthenticated, isHydrated } = useAuthSession();
+  const { session, isAuthenticated, isHydrated } = useAuthSession();
   const currentLocation =
     typeof window === "undefined" ? "/" : `${window.location.pathname}${window.location.hash}`;
   const access = canAccessRoute({
     currentLocation,
     isAuthenticated,
+    passwordChangeRequired: Boolean(session?.passwordChangeRequired),
   });
 
   useEffect(() => {

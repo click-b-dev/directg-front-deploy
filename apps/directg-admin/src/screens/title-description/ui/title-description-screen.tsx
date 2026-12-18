@@ -8,7 +8,7 @@ import {
   type TitleDescription,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 import { MarkdownEditor } from "@shared/ui";
 
 type TitleDescriptionScreenProps = { titleId: number };
@@ -32,7 +32,7 @@ const DescriptionForm = ({ data }: { data: TitleDescription }) => {
   const [fields, setFields] = useState<DescriptionFields>(data.description);
   const saveField = useSaveDescriptionField();
   const syncMutation = useSyncDescription();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const setField = (key: DescriptionFieldKey, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));

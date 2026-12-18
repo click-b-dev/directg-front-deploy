@@ -13,7 +13,7 @@ import {
 import { OptionSubNav } from "@widgets/option-sub-nav";
 import { OptionPackageSteam } from "@features/option-package-steam";
 import { SmartEditor, type SmartEditorHandle } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionPackageScreenProps = { productCode: string };
 
@@ -35,7 +35,7 @@ export const GoodsOptionPackageScreen = ({ productCode }: GoodsOptionPackageScre
 const UNIT_BADGE: Record<string, string> = { "1": "Game", "2": "DLC", "3": "Music" };
 
 const PackageForm = ({ productCode, data }: { productCode: string; data: OptionPackageData }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const editorRef = useRef<SmartEditorHandle>(null);
   // is_bonus는 표시 전용(legacy 저장 트리거 없음).
   const [isBonus, setIsBonus] = useState(data.is_bonus);

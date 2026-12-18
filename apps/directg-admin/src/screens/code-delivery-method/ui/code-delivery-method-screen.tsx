@@ -60,19 +60,19 @@ export const CodeDeliveryMethodScreen = () => {
               </tr>
             </thead>
             <tbody className="font-12 bg-white">
-              {data.items.map((item) => (
-                <tr key={item.DELIVERY_METHOD_ID}>
-                  <td className="text-center">{item.DELIVERY_METHOD_ID}</td>
-                  <td>{item.METHOD_NAME}</td>
-                  <td className="text-center">{item.DELIVERY_TYPE}</td>
-                  <td className="text-end">{won(item.BASE_FEE)}원</td>
-                  <td className="text-end">{won(item.FREE_THRESHOLD)} 원</td>
-                  <td className="text-center">{item.IS_TRACKABLE}</td>
-                  <td className="text-center">{item.EXPECTED_DAYS} 일</td>
-                  <td className="text-center">{item.CUT_OFF_TIME}</td>
-                  <td className="text-center">{item.AREA_SURCHARGE_YN}</td>
-                  <td className="text-end">{won(item.RETURN_FEE)} 원</td>
-                  <td className="text-center">{item.USE_YN}</td>
+              {data.map((item) => (
+                <tr key={item.deliveryMethodId}>
+                  <td className="text-center">{item.deliveryMethodId}</td>
+                  <td>{item.methodName}</td>
+                  <td className="text-center">{item.deliveryType}</td>
+                  <td className="text-end">{won(item.baseFee)}원</td>
+                  <td className="text-end">{won(item.freeThreshold)} 원</td>
+                  <td className="text-center">{item.trackableYn}</td>
+                  <td className="text-center">{item.expectedDays} 일</td>
+                  <td className="text-center">{item.cutOffTime}</td>
+                  <td className="text-center">{item.areaSurchargeYn}</td>
+                  <td className="text-end">{won(item.returnFee)} 원</td>
+                  <td className="text-center">{item.useYn}</td>
                 </tr>
               ))}
             </tbody>

@@ -18,7 +18,6 @@ import { supplyContentHandlers } from "./handlers/supply-content";
 import { koreanPatchHandlers } from "./handlers/korean-patch";
 import { gracHandlers } from "./handlers/grac";
 import { tagHandlers } from "./handlers/tag";
-import { codeHandlers } from "./handlers/code";
 import { goodsGroupHandlers } from "./handlers/goods-group";
 import { steamHandlers } from "./handlers/steam";
 import { ztormHandlers } from "./handlers/ztorm";
@@ -41,10 +40,12 @@ import { chinaHandlers } from "./handlers/china";
 import { partnerHandlers } from "./handlers/partner";
 import { statisticsHandlers } from "./handlers/statistics";
 import { devImageHandlers } from "./handlers/dev-images";
+import { apiModeHandlers } from "./handlers/api-mode";
 
 // 단위 이관마다 해당 단위의 API 계약(docs/migration/admin/*)대로 handler를 추가한다.
 export const handlers: RequestHandler[] = [
   ...adminAuthHandlers,
+  ...apiModeHandlers,
   ...mainBannerHandlers,
   ...mainRecommandHandlers,
   ...searchRecommandHandlers,
@@ -63,7 +64,6 @@ export const handlers: RequestHandler[] = [
   ...koreanPatchHandlers,
   ...gracHandlers,
   ...tagHandlers,
-  ...codeHandlers,
   ...goodsGroupHandlers,
   ...steamHandlers,
   ...ztormHandlers,

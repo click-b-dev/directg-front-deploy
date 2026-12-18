@@ -9,7 +9,7 @@ import {
   type TitleScreenshots,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleScreenshotScreenProps = { titleId: number };
 
@@ -28,7 +28,7 @@ export const TitleScreenshotScreen = ({ titleId }: TitleScreenshotScreenProps) =
 };
 
 const ScreenshotSettings = ({ data }: { data: TitleScreenshots }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const deleteShot = useDeleteScreenshot();
   const sortShot = useSortScreenshot();
   const downloadShot = useDownloadScreenshot();

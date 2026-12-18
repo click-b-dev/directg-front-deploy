@@ -95,8 +95,8 @@ export const TOP_MENU_ITEMS: readonly TopMenuItem[] = [
   },
 ];
 
-// legacy product_viewer(admin_level=="1") — 상품 1개만.
-export const PRODUCT_VIEWER_MENU: readonly TopMenuItem[] = [
+// legacy inc/topbar.php `if(!$menu_show['goods_api'])` — 상품 1개만.
+export const GOODS_ONLY_MENU: readonly TopMenuItem[] = [
   {
     key: "goods",
     label: "상품",

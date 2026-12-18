@@ -1,61 +1,60 @@
 // legacy code/* — 코드 관리(플랫폼/공급처/배송방법).
+// 실서버 swagger(2026-12-16 연동 요청서 화면 7~9): GET /api/admin/platforms, /publishers, /delivery-methods, POST /publishers
 
-// platform_list.php — getPlatformList
+// GET /api/admin/platforms — PlatformListItem. 페이징 없음, flag 내림차순(NULL 뒤), idx 오름차순.
 export type PlatformCodeItem = {
-  idx: number;
-  platform: string;
-  flag: string; // 사용여부(raw)
-};
-export type PlatformListResponse = {
-  items: PlatformCodeItem[];
+  platformCode: number;
+  platformName: string;
+  /** legacy flag 원문(값이 없으면 응답에서 빠질 수 있다). */
+  viewYn?: string;
 };
 
-// publisher_list.php — getPublisherList (base is_view='Y', publisher_name ASC, 30/page)
+// 화면 쿼리(legacy publisher_list.php GET 파라미터 이름 그대로).
 export type PublisherSearch = {
   page: number;
   search_type: string; // publisher_name
   search_value: string;
 };
-export type PublisherItem = {
-  publisher_code: string;
-  publisher_name: string;
-  is_view: string;
-  publisher_site: string;
-  publisher_image: string;
-  goods_count: number; // getPublisherGoodsItemCount
-};
-export type PublisherPagination = {
-  current_page: number;
-  results_per_page: number;
-  total_results: number;
-  total_pages: number;
-};
-export type PublisherListResponse = {
-  items: PublisherItem[];
-  pagination: PublisherPagination;
-};
-// publisher_ps.php mode=register (admin_level==99)
-export type RegisterPublisherRequest = {
-  publisher_name: string;
-  publisher_link: string;
-  publisher_logo: string;
-};
-export type RegisterPublisherResponse = { success: boolean; message: string };
 
-// delivery_method.php — getDeliveryMethodList (컬럼명 대문자 그대로)
-export type DeliveryMethodItem = {
-  DELIVERY_METHOD_ID: string;
-  METHOD_NAME: string;
-  DELIVERY_TYPE: string;
-  BASE_FEE: number;
-  FREE_THRESHOLD: number;
-  IS_TRACKABLE: string;
-  EXPECTED_DAYS: number;
-  CUT_OFF_TIME: string;
-  AREA_SURCHARGE_YN: string;
-  RETURN_FEE: number;
-  USE_YN: string;
+// GET /api/admin/publishers — PublisherListItem (is_view='Y', 공급처명 오름차순, 기본 30건)
+export type PublisherItem = {
+  publisherCode: number;
+  publisherName: string;
+  viewYn?: string;
+  siteUrl?: string;
+  logoUrl?: string;
+  goodsItemCount: number;
 };
-export type DeliveryMethodListResponse = {
-  items: DeliveryMethodItem[];
+
+export type PublisherPage = {
+  totalPage: number;
+  currentPage: number;
+  totalCount: number;
+  currentCount: number;
+  content: PublisherItem[];
+  hasNext: boolean;
+  hasPrevious: boolean;
+};
+
+// POST /api/admin/publishers — 최고관리자 전용, 공급처 코드 자동 채번. 로고는 이미지 URL.
+export type RegisterPublisherRequest = {
+  publisherName: string;
+  siteUrl: string;
+  logoUrl: string;
+};
+export type RegisterPublisherResponse = { publisherCode: number };
+
+// GET /api/admin/delivery-methods — DeliveryMethodListItem. 페이징 없음, 코드 오름차순, cutOffTime HH:mm:ss.
+export type DeliveryMethodItem = {
+  deliveryMethodId: number;
+  methodName: string;
+  deliveryType: string;
+  baseFee: number;
+  freeThreshold: number;
+  trackableYn: string;
+  expectedDays: number;
+  cutOffTime: string;
+  areaSurchargeYn: string;
+  returnFee: number;
+  useYn: string;
 };

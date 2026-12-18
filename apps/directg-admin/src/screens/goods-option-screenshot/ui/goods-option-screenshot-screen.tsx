@@ -9,7 +9,7 @@ import {
   type OptionSteamScreenshotCandidate,
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionScreenshotScreenProps = { productCode: string };
 
@@ -34,7 +34,7 @@ const ScreenshotSettings = ({
   productCode: string;
   data: OptionScreenshotData;
 }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const deleteShot = useDeleteOptionScreenshot(productCode);
   const sortShot = useSortOptionScreenshot(productCode);
   const downloadShot = useDownloadOptionScreenshot(productCode);

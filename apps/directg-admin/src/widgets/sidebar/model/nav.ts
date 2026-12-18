@@ -2,6 +2,17 @@
 // 링크는 legacy URL에서 `.php` 제거. `[X]`/`[타임딜]` placeholder는 legacy 라벨 유지.
 // 주석 처리된 항목은 미포함. 경로 area로 트리를 전환한다(resolveSideNav).
 
+// superAdminOnly: legacy `if($_SESSION['admin']['admin_level']=="99")`로 감싼 항목 — 최고관리자에게만 렌더.
+// adminOnly: 연동 요청서 7~13번 화면 — "관리자"(SUPER_ADMIN·ADMIN)에게만 렌더, MEMBER는 숨김.
+// outOfScope: 연동 요청서 4절 범위 밖 기능(옵션상품 화면) — OUT_OF_SCOPE_HIDDEN이면 숨김.
+export type SideNavLeaf = {
+  label: string;
+  href: string;
+  superAdminOnly?: true;
+  adminOnly?: true;
+  outOfScope?: true;
+};
+
 export type SideNavLink = {
   type: "link";
   label: string;
@@ -15,7 +26,8 @@ export type SideNavGroup = {
   label: string;
   icon: string;
   id: string;
-  children: readonly { label: string; href: string }[];
+  children: readonly SideNavLeaf[];
+  superAdminOnly?: true;
 };
 
 export type SideNavEntry = SideNavLink | SideNavGroup;
@@ -39,6 +51,21 @@ export const SITE_SIDE_NAV: readonly SideNavEntry[] = [
       { label: "추천 검색어 관리", href: "/site/search_recommand" },
       { label: "[X] 기획배너 관리", href: "#" },
       { label: "[X] 인기 게임 관리", href: "#" },
+    ],
+  },
+  // legacy sidebar_site.php:49-80 — 최고관리자(99) 전용 그룹.
+  {
+    type: "group",
+    label: "권한 관리",
+    icon: "uil uil-users-alt font-22",
+    id: "sidebarAdminAuth",
+    superAdminOnly: true,
+    children: [
+      { label: "관리자 계정 관리", href: "/site/admin_list" },
+      { label: "권한 등급 관리", href: "/site/admin_level_list" },
+      { label: "메뉴 접근권한", href: "/site/admin_auth" },
+      { label: "관리자 활동 로그", href: "/site/admin_activity_log" },
+      { label: "API / DB 모드", href: "/site/api_mode" },
     ],
   },
 ];
@@ -83,12 +110,12 @@ export const GOODS_SIDE_NAV: readonly SideNavEntry[] = [
     icon: "uil-store",
     id: "sidebarGoodsItem",
     children: [
-      { label: "옵션상품 목록", href: "/goods/goods_option_list" },
+      { label: "옵션상품 목록", href: "/goods/goods_option_list", outOfScope: true },
       { label: "실물상품 목록", href: "/goods/goods_etc_list" },
       { label: "홀로모델 옵션상품", href: "/goods/goods_holomodels_list" },
       { label: "[X] Randombox 목록", href: "/goods/goods_randombox_list" },
       { label: "[타임딜] 목록", href: "/goods/goods_timedeal_list" },
-      { label: "판매종료 옵션상품", href: "/goods/goods_option_end" },
+      { label: "판매종료 옵션상품", href: "/goods/goods_option_end", outOfScope: true },
     ],
   },
   {
@@ -97,8 +124,8 @@ export const GOODS_SIDE_NAV: readonly SideNavEntry[] = [
     icon: "uil-store",
     id: "sidebarGoodsOptionImage",
     children: [
-      { label: "Header 관리", href: "/goods/goods_option_image_chk" },
-      { label: "DLC 스크린샷 관리", href: "/goods/goods_option_screenshot_chk" },
+      { label: "Header 관리", href: "/goods/goods_option_image_chk", outOfScope: true },
+      { label: "DLC 스크린샷 관리", href: "/goods/goods_option_screenshot_chk", outOfScope: true },
     ],
   },
   {
@@ -224,9 +251,9 @@ export const GOODS_SIDE_NAV: readonly SideNavEntry[] = [
     icon: "uil-store",
     id: "sidebarCode",
     children: [
-      { label: "플랫폼 설정", href: "/code/platform_list" },
-      { label: "공급처 설정", href: "/code/publisher_list" },
-      { label: "배송방법 설정", href: "/code/delivery_method" },
+      { label: "플랫폼 설정", href: "/code/platform_list", adminOnly: true },
+      { label: "공급처 설정", href: "/code/publisher_list", adminOnly: true },
+      { label: "배송방법 설정", href: "/code/delivery_method", adminOnly: true },
     ],
   },
   {
@@ -366,12 +393,12 @@ export const STOCK_SIDE_NAV: readonly SideNavEntry[] = [
     icon: "uil-shop",
     id: "sidebarAsset",
     children: [
-      { label: "Asset 현황", href: "/goods/asset/asset_list" },
-      { label: "Asset 등록", href: "/goods/asset/asset_register" },
+      { label: "Asset 현황", href: "/goods/asset/asset_list", adminOnly: true },
+      { label: "Asset 등록", href: "/goods/asset/asset_register", adminOnly: true },
       { label: "Asset 예약현황", href: "/goods/asset/asset_reserve_list" },
       { label: "Asset 다운로드", href: "/goods/asset/asset_download_list" },
-      { label: "Asset Code 현황", href: "/goods/asset/asset_code_list" },
-      { label: "Asset Code 등록", href: "/goods/asset/asset_code_register" },
+      { label: "Asset Code 현황", href: "/goods/asset/asset_code_list", adminOnly: true },
+      { label: "Asset Code 등록", href: "/goods/asset/asset_code_register", adminOnly: true },
     ],
   },
   {
@@ -490,6 +517,8 @@ export const MEMBER_SIDE_NAV: readonly SideNavEntry[] = [
       { label: "간편로그인 연동현황(NAVER)", href: "/member/member_naver_list" },
       { label: "간편로그인 연동현황(KAKAO)", href: "/member/member_kakao_list" },
       { label: "간편로그인 연동현황(PAYCO)", href: "/member/member_payco_list" },
+      // legacy sidebar_member.php:42 — 최고관리자(99) 전용.
+      { label: "탈퇴회원 목록", href: "/member/member_leave_list", superAdminOnly: true },
     ],
   },
   {
@@ -550,6 +579,9 @@ export const ORDER_SIDE_NAV: readonly SideNavEntry[] = [
       { label: "취소요청 리스트", href: "/order/order_cancel_request" },
       { label: "취소완료 리스트", href: "/order/order_cancel_complete" },
       { label: "과거주문 리스트", href: "/order/order_old_list" },
+      // legacy sidebar_order.php:102 — 최고관리자(99) 전용.
+      { label: "Asset 키 재발송·교체", href: "/order/asset_change_view", superAdminOnly: true },
+      { label: "VaultN 키 재발송", href: "/order/vaultn_resend", superAdminOnly: true },
     ],
   },
   {
@@ -773,15 +805,114 @@ export const PARTNER_SIDE_NAV: readonly SideNavEntry[] = [
   },
 ];
 
+// legacy inc/sidebar_goods.php `if(!$menu_show['goods_api'])` 축소판(현행 DGKR 기준). 주석 항목 제외.
+export const GOODS_LIMITED_SIDE_NAV: readonly SideNavEntry[] = [
+  {
+    type: "link",
+    label: "상품 대시보드",
+    href: "/goods/dashboard_goods",
+    match: "/goods/dashboard_goods",
+    icon: "uil uil-dashboard font-22",
+  },
+  {
+    type: "group",
+    label: "대표상품 관리",
+    icon: "uil-store",
+    id: "sidebarTitle",
+    children: [
+      { label: "디지털상품 목록", href: "/goods/title_list" },
+      { label: "실물상품 목록", href: "/goods/accessories_list" },
+      { label: "심의정보 등록확인", href: "/goods/title_grac_chk" },
+      { label: "이미지 관리", href: "/goods/title_image_chk" },
+    ],
+  },
+  {
+    type: "group",
+    label: "옵션상품 관리",
+    icon: "uil-store",
+    id: "sidebarGoodsItem",
+    children: [
+      { label: "옵션상품 목록", href: "/goods/goods_option_list", outOfScope: true },
+      { label: "실물상품 목록", href: "/goods/goods_etc_list" },
+      { label: "홀로모델 옵션상품", href: "/goods/goods_holomodels_list" },
+      { label: "바우처 목록", href: "/goods/goods_voucher_list" },
+      { label: "랜덤박스 관리", href: "/goods/randombox/randombox_list" },
+      { label: "판매종료 옵션상품", href: "/goods/goods_option_end", outOfScope: true },
+      { label: "Header 관리", href: "/goods/goods_option_image_chk", outOfScope: true },
+      { label: "DLC 스크린샷 관리", href: "/goods/goods_option_screenshot_chk", outOfScope: true },
+    ],
+  },
+  {
+    type: "group",
+    label: "제공컨텐츠 관리",
+    icon: "uil-store",
+    id: "sidebarSupply",
+    children: [
+      { label: "제공컨텐츠  현황", href: "/goods/supply_content" },
+      { label: "회원별 제공 컨텐츠 조회", href: "/goods/supply_content_member" },
+    ],
+  },
+  {
+    type: "group",
+    label: "한글패치 관리",
+    icon: "uil-store",
+    id: "sidebarPatch",
+    children: [{ label: "한글패치 인증정보 확인", href: "/goods/korean_patch_auth" }],
+  },
+  {
+    type: "group",
+    label: "심의정보 관리",
+    icon: "uil-store",
+    id: "sidebarGrac",
+    children: [{ label: "심의정보 현황", href: "/goods/grac/grac_list" }],
+  },
+  {
+    type: "group",
+    label: "TAG 관리",
+    icon: "uil-store",
+    id: "sidebarTag",
+    children: [
+      { label: "TAG 그룹현황", href: "/tag/tag_group_list" },
+      { label: "TAG 그룹설정", href: "/tag/tag_group_setting" },
+    ],
+  },
+  {
+    type: "group",
+    label: "코드 관리",
+    icon: "uil-store",
+    id: "sidebarCode",
+    children: [
+      { label: "플랫폼 설정", href: "/code/platform_list", adminOnly: true },
+      { label: "공급처 설정", href: "/code/publisher_list", adminOnly: true },
+      { label: "배송방법 설정", href: "/code/delivery_method", adminOnly: true },
+    ],
+  },
+  {
+    type: "group",
+    label: "그룹 관리",
+    icon: "uil-store",
+    id: "sidebarGroup",
+    children: [{ label: "그룹 현황", href: "/goods/group/group_list" }],
+  },
+];
+
+const NO_SIDE_NAV: readonly SideNavEntry[] = [];
+
 export type SideNavConfig = {
   entries: readonly SideNavEntry[];
   // 그룹 펼침 정책: site=전체 펼침(collapse show), goods=아코디언(active 그룹만 show).
   expandAll: boolean;
+  /** legacy sidebar_goods.php 축소판은 로고 링크가 "#"(그 외 /main.php). */
+  logoHref?: string;
 };
 
 // legacy: 각 페이지가 $sidebar_file로 사이드바 선택. 타겟은 경로 area로 매핑.
 // goods 사이드바는 /goods·/steam·/tag·/code 링크를 포함하므로 그 경로들도 goods 트리.
-export const resolveSideNav = (pathname: string): SideNavConfig => {
+// goodsApiShown: legacy $menu_show['goods_api'] — null이면 판정 전(상품 영역 메뉴를 그리지 않는다).
+export const resolveSideNav = (
+  pathname: string,
+  goodsApiShown: boolean | null = true,
+): SideNavConfig => {
   // stock은 /goods/stock·/goods/asset 경로에 위치 → goods 체크보다 먼저 분기(전체 펼침).
   const stockAreas = ["/goods/stock", "/goods/asset"];
   if (stockAreas.some((area) => pathname === area || pathname.startsWith(`${area}/`))) {
@@ -789,6 +920,8 @@ export const resolveSideNav = (pathname: string): SideNavConfig => {
   }
   const goodsAreas = ["/goods", "/steam", "/tag", "/code"];
   if (goodsAreas.some((area) => pathname === area || pathname.startsWith(`${area}/`))) {
+    if (goodsApiShown === null) return { entries: NO_SIDE_NAV, expandAll: false };
+    if (!goodsApiShown) return { entries: GOODS_LIMITED_SIDE_NAV, expandAll: false, logoHref: "#" };
     return { entries: GOODS_SIDE_NAV, expandAll: false };
   }
   if (pathname === "/board" || pathname.startsWith("/board/")) {
@@ -819,4 +952,43 @@ export const resolveSideNav = (pathname: string): SideNavConfig => {
     return { entries: STATISTICS_SIDE_NAV, expandAll: false };
   }
   return { entries: SITE_SIDE_NAV, expandAll: true };
+};
+
+// legacy: 99 조건 블록은 최고관리자가 아니면 출력되지 않는다 — 그룹·항목 단위로 제거.
+export const filterSideNavForSuperAdmin = (
+  entries: readonly SideNavEntry[],
+  superAdmin: boolean,
+): readonly SideNavEntry[] => {
+  if (superAdmin) return entries;
+  return entries.flatMap<SideNavEntry>((entry) => {
+    if (entry.type !== "group") return [entry];
+    if (entry.superAdminOnly) return [];
+    return [{ ...entry, children: entry.children.filter((leaf) => !leaf.superAdminOnly) }];
+  });
+};
+
+// 연동 요청서 2절: MEMBER는 7~13번 화면을 쓸 수 없다 — 해당 항목을 숨기고, 비게 된 그룹은 제거한다.
+export const filterSideNavForAdmin = (
+  entries: readonly SideNavEntry[],
+  adminOrAbove: boolean,
+): readonly SideNavEntry[] => {
+  if (adminOrAbove) return entries;
+  return entries.flatMap<SideNavEntry>((entry) => {
+    if (entry.type !== "group") return [entry];
+    const children = entry.children.filter((leaf) => !leaf.adminOnly);
+    return children.length > 0 ? [{ ...entry, children }] : [];
+  });
+};
+
+// 연동 요청서 4절: 이번 범위 밖 메뉴를 숨기고, 비게 된 그룹은 제거한다.
+export const filterSideNavForScope = (
+  entries: readonly SideNavEntry[],
+  hidden: boolean,
+): readonly SideNavEntry[] => {
+  if (!hidden) return entries;
+  return entries.flatMap<SideNavEntry>((entry) => {
+    if (entry.type !== "group") return [entry];
+    const children = entry.children.filter((leaf) => !leaf.outOfScope);
+    return children.length > 0 ? [{ ...entry, children }] : [];
+  });
 };

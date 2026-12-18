@@ -15,13 +15,10 @@ export {
 } from "./api/queries";
 export type {
   PlatformCodeItem,
-  PlatformListResponse,
   PublisherSearch,
   PublisherItem,
-  PublisherPagination,
-  PublisherListResponse,
+  PublisherPage,
   RegisterPublisherRequest,
   RegisterPublisherResponse,
   DeliveryMethodItem,
-  DeliveryMethodListResponse,
 } from "./model/types";

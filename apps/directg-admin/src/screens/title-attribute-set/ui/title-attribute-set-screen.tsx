@@ -9,7 +9,7 @@ import {
   type TradeTermsRequest,
 } from "@entities/goods-title";
 import { TitleSubNav } from "@widgets/title-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type TitleAttributeSetScreenProps = { titleId: number };
 
@@ -86,7 +86,7 @@ const AttributeSetForms = ({ data }: { data: TitleAttributeSet }) => {
   const attr = data.attribute;
   const updateAttribute = useUpdateAttributeSet();
   const updateTrade = useUpdateTradeTerms();
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const handleAttributeSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

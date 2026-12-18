@@ -10,7 +10,7 @@ import {
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
 import { MarkdownEditor, SmartEditor, type SmartEditorHandle } from "@shared/ui";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionDescriptionV2ScreenProps = { productCode: string };
 
@@ -50,7 +50,7 @@ const DescriptionForm = ({
   const saveField = useSaveOptionDescriptionField(productCode);
   const syncV2 = useSyncOptionDescriptionV2(productCode);
   const syncRequirements = useSyncOptionDescription(productCode);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   const setField = (key: OptionDescriptionFieldKey, value: string) =>
     setFields((prev) => ({ ...prev, [key]: value }));

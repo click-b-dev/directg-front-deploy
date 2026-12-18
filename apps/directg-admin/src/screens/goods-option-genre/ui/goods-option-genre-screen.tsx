@@ -7,7 +7,7 @@ import {
   type OptionTagGroup,
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionGenreScreenProps = { productCode: string };
 
@@ -43,7 +43,7 @@ const isHG = (g: OptionTagGroup) => g.group_code.startsWith("HG");
 const GenreForm = ({ productCode, data }: { productCode: string; data: OptionGenreData }) => {
   const navigate = useNavigate();
   const updateGenre = useUpdateOptionGenre(productCode);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const selected = new Set(data.selected);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {

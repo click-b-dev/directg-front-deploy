@@ -11,3 +11,10 @@ const TOPNAV_PATHS = ["/main"];
 
 export const isTopnavPath = (pathname: string) =>
   TOPNAV_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+// legacy admin_pwd_change.php: 로그인 화면과 같은 authentication-bg 단독 레이아웃(사이드바·topbar 없음).
+// 로그인이 필요한 화면이라 공개 경로(isPublicPath)와는 별개다.
+const STANDALONE_PATHS = ["/admin_pwd_change"];
+
+export const isStandalonePath = (pathname: string) =>
+  STANDALONE_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));

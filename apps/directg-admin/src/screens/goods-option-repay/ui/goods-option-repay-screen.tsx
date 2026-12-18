@@ -7,7 +7,7 @@ import {
 } from "@entities/goods-option";
 import { OptionSubNav } from "@widgets/option-sub-nav";
 import { applyMask } from "@shared/lib/input-mask";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type GoodsOptionRepayScreenProps = { productCode: string };
 
@@ -29,7 +29,7 @@ const DATE_MASK = "0000-00-00 00:00";
 const won = (n: number) => n.toLocaleString("ko-KR");
 
 const RepayForms = ({ productCode, data }: { productCode: string; data: OptionRepayData }) => {
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
   const [isRepay, setIsRepay] = useState(data.is_repay);
   const [addRepayVal, setAddRepayVal] = useState("");
   const [repayType, setRepayType] = useState("%");

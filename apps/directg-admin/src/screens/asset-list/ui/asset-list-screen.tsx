@@ -8,6 +8,7 @@ import {
   type AssetCodeOption,
   type AssetListItem,
 } from "@entities/asset";
+import { OUT_OF_SCOPE_HIDDEN } from "@shared/config/integration-scope";
 import { Pagination } from "@shared/ui";
 
 export type AssetSearchProps = {
@@ -315,29 +316,34 @@ export const AssetListScreen = (search: AssetSearchProps) => {
                       <br />
                       공급처
                     </th>
-                    <th className="text-center" style={{ width: "7%" }}>
-                      Asset
-                      <br />
-                      수정
-                    </th>
-                    <th className="text-center" style={{ width: "7%" }}>
-                      Asset
-                      <br />
-                      삭제
-                    </th>
-                    <th className="text-center" style={{ width: "9%" }}>
-                      Asset 키
-                      <br />
-                      사용현황
-                    </th>
-                    <th className="text-center" style={{ width: "8%" }}>
-                      Asset 키
-                      <br />
-                      등록
-                    </th>
-                    <th className="text-center" style={{ width: "8%" }}>
-                      기초정보 등록
-                    </th>
+                    {/* 연동 요청서 4절: Asset 수정·삭제·키 사용현황·키 등록·기초정보 등록은 이번 범위 밖 → 숨김 */}
+                    {!OUT_OF_SCOPE_HIDDEN && (
+                      <>
+                        <th className="text-center" style={{ width: "7%" }}>
+                          Asset
+                          <br />
+                          수정
+                        </th>
+                        <th className="text-center" style={{ width: "7%" }}>
+                          Asset
+                          <br />
+                          삭제
+                        </th>
+                        <th className="text-center" style={{ width: "9%" }}>
+                          Asset 키
+                          <br />
+                          사용현황
+                        </th>
+                        <th className="text-center" style={{ width: "8%" }}>
+                          Asset 키
+                          <br />
+                          등록
+                        </th>
+                        <th className="text-center" style={{ width: "8%" }}>
+                          기초정보 등록
+                        </th>
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="font-12">
@@ -355,65 +361,69 @@ export const AssetListScreen = (search: AssetSearchProps) => {
                       <td className="text-center">
                         <span className="eng font-12">{item.publisher}</span>
                       </td>
-                      <td className="text-center">
-                        <button
-                          type="button"
-                          className="btn btn-outline-warning btn-sm btn_asset_modify"
-                          data-idx={item.id}
-                          onClick={() => {
-                            window.location.href = `/goods/asset/asset_modify?asset_id=${encodeURIComponent(item.id)}`;
-                          }}
-                        >
-                          Asset 수정
-                        </button>
-                      </td>
-                      <td className="text-center">
-                        <button
-                          type="button"
-                          className="btn btn-outline-danger btn-sm btn_asset_delete"
-                          data-idx={item.id}
-                          onClick={() => handleDelete(item.id)}
-                        >
-                          Asset 삭제
-                        </button>
-                      </td>
-                      <td className="text-center">
-                        <button
-                          type="button"
-                          className="btn btn-outline-info btn-sm btn_asset_item"
-                          data-idx={item.id}
-                          onClick={() => {
-                            window.location.href = `/goods/asset/asset_item_list?asset_id=${encodeURIComponent(item.id)}`;
-                          }}
-                        >
-                          키 사용현황
-                        </button>
-                      </td>
-                      <td className="text-center">
-                        <button
-                          type="button"
-                          className="btn btn-outline-warning btn-sm btn_asset_item_register"
-                          data-idx={item.id}
-                          data-title={item.title}
-                          onClick={() => openKeyModal(item)}
-                        >
-                          키 등록
-                        </button>
-                      </td>
-                      {item.is_registered ? (
-                        <td className="text-center">등록완료</td>
-                      ) : (
-                        <td className="text-center">
-                          <button
-                            type="button"
-                            className="btn btn-outline-dark btn-sm btn_stock_basic"
-                            data-idx={item.id}
-                            data-regdt={item.regDt}
-                            onClick={() => handleBasicRegister(item.id, item.regDt)}
-                          >
-                            기초정보등록
-                          </button>
-                        </td>
+                      {!OUT_OF_SCOPE_HIDDEN && (
+                        <>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              className="btn btn-outline-warning btn-sm btn_asset_modify"
+                              data-idx={item.id}
+                              onClick={() => {
+                                window.location.href = `/goods/asset/asset_modify?asset_id=${encodeURIComponent(item.id)}`;
+                              }}
+                            >
+                              Asset 수정
+                            </button>
+                          </td>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              className="btn btn-outline-danger btn-sm btn_asset_delete"
+                              data-idx={item.id}
+                              onClick={() => handleDelete(item.id)}
+                            >
+                              Asset 삭제
+                            </button>
+                          </td>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              className="btn btn-outline-info btn-sm btn_asset_item"
+                              data-idx={item.id}
+                              onClick={() => {
+                                window.location.href = `/goods/asset/asset_item_list?asset_id=${encodeURIComponent(item.id)}`;
+                              }}
+                            >
+                              키 사용현황
+                            </button>
+                          </td>
+                          <td className="text-center">
+                            <button
+                              type="button"
+                              className="btn btn-outline-warning btn-sm btn_asset_item_register"
+                              data-idx={item.id}
+                              data-title={item.title}
+                              onClick={() => openKeyModal(item)}
+                            >
+                              키 등록
+                            </button>
+                          </td>
+                          {item.is_registered ? (
+                            <td className="text-center">등록완료</td>
+                          ) : (
+                            <td className="text-center">
+                              <button
+                                type="button"
+                                className="btn btn-outline-dark btn-sm btn_stock_basic"
+                                data-idx={item.id}
+                                data-regdt={item.regDt}
+                                onClick={() => handleBasicRegister(item.id, item.regDt)}
+                              >
+                                기초정보등록
+                              </button>
+                            </td>
+                          )}
+                        </>
                       )}
                     </tr>
                   ))}

@@ -1,5 +1,5 @@
 import { useOptionSteamPackage } from "@entities/goods-option";
-import { useProductViewer } from "@shared/lib/use-product-viewer";
+import { useMenuReadonly } from "@entities/admin-me";
 
 type OptionPackageSteamProps = { productCode: string };
 
@@ -8,7 +8,7 @@ const won = (n: number) => n.toLocaleString("ko-KR");
 // legacy goods_option_package_register.php col-4 — Steam 구성정보(참고용, read-only).
 export const OptionPackageSteam = ({ productCode }: OptionPackageSteamProps) => {
   const { data } = useOptionSteamPackage(productCode);
-  const productViewer = useProductViewer();
+  const productViewer = useMenuReadonly();
 
   if (!data) {
     return null;
